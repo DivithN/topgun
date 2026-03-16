@@ -35,8 +35,16 @@ void ADogfightPlayerController::SetupInputComponent()
 	if (!EnhancedInputComponent) return;
 
 	EnhancedInputComponent->BindAction(IA_Throttle, ETriggerEvent::Triggered, this, &ADogfightPlayerController::Throttle);
+	EnhancedInputComponent->BindAction(IA_Throttle, ETriggerEvent::Completed, this, &ADogfightPlayerController::ThrottleCompleted);
+
 	EnhancedInputComponent->BindAction(IA_Turn, ETriggerEvent::Triggered, this, &ADogfightPlayerController::Turn);
+	EnhancedInputComponent->BindAction(IA_Turn, ETriggerEvent::Completed, this, &ADogfightPlayerController::TurnCompleted);
+
 	EnhancedInputComponent->BindAction(IA_Pitch, ETriggerEvent::Triggered, this, &ADogfightPlayerController::Pitch);
+	EnhancedInputComponent->BindAction(IA_Pitch, ETriggerEvent::Completed, this, &ADogfightPlayerController::PitchCompleted);
+
+	EnhancedInputComponent->BindAction(IA_Roll, ETriggerEvent::Triggered, this, &ADogfightPlayerController::Roll);
+	EnhancedInputComponent->BindAction(IA_Roll, ETriggerEvent::Completed, this, &ADogfightPlayerController::RollCompleted);
 
 	EnhancedInputComponent->BindAction(IA_Fire, ETriggerEvent::Started, this, &ADogfightPlayerController::StartFire);
 	EnhancedInputComponent->BindAction(IA_Fire, ETriggerEvent::Completed, this, &ADogfightPlayerController::StopFire);
@@ -51,22 +59,82 @@ ADogfightPawn* ADogfightPlayerController::GetDogfightPawn() const
 
 void ADogfightPlayerController::Throttle(const FInputActionValue& Value)
 {
+	if(GetDogfightPawn())
+	{
+		GetDogfightPawn()->SetJetThrottleInput(Value.Get<float>());
+	}
+}
+
+void ADogfightPlayerController::ThrottleCompleted(const FInputActionValue& Value)
+{
+	if(GetDogfightPawn())
+	{
+		GetDogfightPawn()->SetJetThrottleInput(0.f);
+	}
 }
 
 void ADogfightPlayerController::Turn(const FInputActionValue& Value)
 {
+	if(GetDogfightPawn())
+	{
+		GetDogfightPawn()->SetTurnInput(Value.Get<float>());
+	}
+}
+
+void ADogfightPlayerController::TurnCompleted(const FInputActionValue& Value)
+{
+	if(GetDogfightPawn())
+	{
+		GetDogfightPawn()->SetTurnInput(0.f);
+	}
 }
 
 void ADogfightPlayerController::Pitch(const FInputActionValue& Value)
 {
+	if(GetDogfightPawn())
+	{
+		GetDogfightPawn()->SetJetPitchInput(Value.Get<float>());
+	}
+}
+
+void ADogfightPlayerController::PitchCompleted(const FInputActionValue& Value)
+{
+	if(GetDogfightPawn())
+	{
+		GetDogfightPawn()->SetJetPitchInput(0.f);
+	}
+}
+
+void ADogfightPlayerController::Roll(const FInputActionValue& Value)
+{
+	if(GetDogfightPawn())
+	{
+		GetDogfightPawn()->SetJetRollInput(Value.Get<float>());
+	}
+}
+
+void ADogfightPlayerController::RollCompleted(const FInputActionValue& Value)
+{
+	if(GetDogfightPawn())
+	{
+		GetDogfightPawn()->SetJetRollInput(0.f);
+	}
 }
 
 void ADogfightPlayerController::StartFire(const FInputActionValue& Value)
 {
+	if(GetDogfightPawn())
+	{
+		GetDogfightPawn()->SetIsFiring(true);
+	}
 }
 
 void ADogfightPlayerController::StopFire(const FInputActionValue& Value)
 {
+	if(GetDogfightPawn())
+	{
+		GetDogfightPawn()->SetIsFiring(false);
+	}
 }
 
 void ADogfightPlayerController::ToggleCamera(const FInputActionValue& Value)

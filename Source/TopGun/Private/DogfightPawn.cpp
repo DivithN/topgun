@@ -4,6 +4,7 @@
 #include "DogfightPawn.h"
 #include "GameFramework/SpringArmComponent.h"
 #include "Camera/CameraComponent.h"
+#include "Components/BoxComponent.h"
 
 // Sets default values
 ADogfightPawn::ADogfightPawn()
@@ -16,6 +17,14 @@ ADogfightPawn::ADogfightPawn()
 
 	MeshRoot = CreateDefaultSubobject<USceneComponent>(TEXT("MeshRoot"));
 	MeshRoot->SetupAttachment(Root);
+
+	CollisionBox = CreateDefaultSubobject<UBoxComponent>(TEXT("CollisionBox"));
+	CollisionBox->SetupAttachment(Root);
+	CollisionBox->SetBoxExtent(FVector(700.f, 700.f, 200.f));
+
+	CollisionBox->SetCollisionProfileName(FName("BlockAllDynamic"));
+	CollisionBox->SetGenerateOverlapEvents(true);
+
 
 	SpringArm = CreateDefaultSubobject<USpringArmComponent>(TEXT("SpringArm"));
 	SpringArm->SetupAttachment(Root);
@@ -41,6 +50,11 @@ void ADogfightPawn::BeginPlay()
 	Super::BeginPlay();
 
 	SetFirstPersonView(bUseFirstPersonView);
+
+	if(CollisionBox)
+	{
+		CollisionBox->OnComponentBeginOverlap.AddDynamic(this, &ADogfightPawn::OnOverlapBegin);
+	}
 	
 }
 
@@ -49,6 +63,17 @@ void ADogfightPawn::Tick(float DeltaTime)
 {
 	Super::Tick(DeltaTime);
 
+
+	if (!bIsDestroyed)
+	{
+		//movement stuff
+		UpdateMovement(DeltaTime);
+		UpdateJetRotation(DeltaTime);
+		UpdateVisualRoll(DeltaTime);
+
+		//Weapons stuff
+		UpdateWeapons(DeltaTime);
+	}
 }
 
 // Called to bind functionality to input
@@ -56,6 +81,11 @@ void ADogfightPawn::SetupPlayerInputComponent(UInputComponent* PlayerInputCompon
 {
 	Super::SetupPlayerInputComponent(PlayerInputComponent);
 
+}
+
+void ADogfightPawn::OnOverlapBegin(UPrimitiveComponent* OverlappedComp, AActor* OtherActor, UPrimitiveComponent* OtherComp, int32 OtherBodyIndex, bool bFromSweep, const FHitResult& SweepResult)
+{
+	DestroyJet();
 }
 
 void ADogfightPawn::SetFirstPersonView(bool bFirstPerson)
@@ -76,5 +106,90 @@ void ADogfightPawn::SetFirstPersonView(bool bFirstPerson)
 void ADogfightPawn::ToggleCameraView()
 {
 	SetFirstPersonView(!bUseFirstPersonView);
+}
+
+void ADogfightPawn::SetJetThrottleInput(float Throttle)
+{
+	CurrentThrottleInput = FMath::Clamp(Throttle, -1.f, 1.f);
+}
+
+void ADogfightPawn::SetJetPitchInput(float Pitch)
+{
+	CurrentPitchInput = FMath::Clamp(Pitch, -1.f, 1.f);
+}
+
+void ADogfightPawn::SetTurnInput(float Turn)
+{
+	CurrentTurnInput = FMath::Clamp(Turn, -1.f, 1.f);
+}
+
+void ADogfightPawn::SetJetRollInput(float Roll)
+{
+	CurrentRollInput = FMath::Clamp(Roll, -1.f, 1.f);
+}
+
+void ADogfightPawn::SetIsFiring(bool bFiring)
+{
+	bIsFiring = bFiring;
+}
+
+void ADogfightPawn::UpdateMovement(float DeltaTime)
+{
+	if (CurrentThrottleInput > 0.f)
+	{
+		CurrentSpeed += CurrentThrottleInput * Acceleration * DeltaTime;
+	}
+	else if (CurrentThrottleInput < 0.f)
+	{
+		CurrentSpeed += CurrentThrottleInput * Deceleration * DeltaTime;
+	}
+	else
+	{
+		CurrentSpeed = FMath::FInterpTo(CurrentSpeed, MinSpeed, DeltaTime, 0.5);
+	}
+
+	CurrentSpeed = FMath::Clamp(CurrentSpeed, MinSpeed, MaxSpeed);
+
+	const FVector ForwardMovement = GetActorForwardVector() * CurrentSpeed * DeltaTime;
+	AddActorWorldOffset(ForwardMovement, true);
+}
+
+void ADogfightPawn::UpdateJetRotation(float DeltaTime)
+{
+	/*FRotator CurrentRotation = GetActorRotation();
+
+	const float YawRotation = CurrentTurnInput * TurnSpeedYaw * DeltaTime;
+	const float PitchRotation = CurrentPitchInput * TurnSpeedPitch * DeltaTime;
+	const float RollRotation = CurrentRollInput * TurnSpeedRoll * DeltaTime;
+
+	CurrentRotation.Yaw += YawRotation;
+	CurrentRotation.Pitch += PitchRotation;
+	CurrentRotation.Roll += RollRotation;
+
+	SetActorRotation(CurrentRotation);*/
+
+	const float PitchRotation = CurrentPitchInput * TurnSpeedPitch * DeltaTime;
+	const float RollRotation = CurrentRollInput * TurnSpeedRoll * DeltaTime;
+
+	AddActorLocalRotation(FRotator(PitchRotation, 0.f, RollRotation), true);
+
+	const float YawRotation = CurrentTurnInput * TurnSpeedYaw * DeltaTime;
+
+	AddActorLocalRotation(FRotator(0.f, YawRotation, 0.f), true);
+
+}
+
+void ADogfightPawn::UpdateVisualRoll(float DeltaTime)
+{
+}
+
+void ADogfightPawn::UpdateWeapons(float DeltaTime)
+{
+}
+
+void ADogfightPawn::DestroyJet()
+{
+	bIsDestroyed = true;
+	Destroyed_BP();
 }
 

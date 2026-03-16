@@ -43,6 +43,9 @@ protected:
 	TObjectPtr<UInputAction> IA_Pitch;
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Input")
+	TObjectPtr<UInputAction> IA_Roll;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Input")
 	TObjectPtr<UInputAction> IA_Fire;
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Input")
@@ -57,8 +60,16 @@ protected:
 	// Input handlers
 	//Movement
 	void Throttle(const FInputActionValue& Value);
+	void ThrottleCompleted(const FInputActionValue& Value);
+
 	void Turn(const FInputActionValue& Value);
+	void TurnCompleted(const FInputActionValue& Value);
+
 	void Pitch(const FInputActionValue& Value);
+	void PitchCompleted(const FInputActionValue& Value);
+
+	void Roll(const FInputActionValue& Value);
+	void RollCompleted(const FInputActionValue& Value);
 
 	//Combat
 	void StartFire(const FInputActionValue& Value);
