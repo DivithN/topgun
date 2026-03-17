@@ -125,7 +125,7 @@ void ADogfightPlayerController::StartFire(const FInputActionValue& Value)
 {
 	if(GetDogfightPawn())
 	{
-		GetDogfightPawn()->SetIsFiring(true);
+		GetDogfightPawn()->StartFiring();
 	}
 }
 
@@ -133,7 +133,7 @@ void ADogfightPlayerController::StopFire(const FInputActionValue& Value)
 {
 	if(GetDogfightPawn())
 	{
-		GetDogfightPawn()->SetIsFiring(false);
+		GetDogfightPawn()->StopFiring();
 	}
 }
 

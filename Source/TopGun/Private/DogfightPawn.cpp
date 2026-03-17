@@ -5,6 +5,11 @@
 #include "GameFramework/SpringArmComponent.h"
 #include "Camera/CameraComponent.h"
 #include "Components/BoxComponent.h"
+#include "Components/ArrowComponent.h"
+#include "DogfightWeaponComponent.h"
+#include "HealthComponent.h"
+
+
 
 // Sets default values
 ADogfightPawn::ADogfightPawn()
@@ -42,6 +47,21 @@ ADogfightPawn::ADogfightPawn()
 
 	bUseFirstPersonView = false;
 
+	//weapon stuff
+
+	WeaponComponent = CreateDefaultSubobject<UDogfightWeaponComponent>(TEXT("WeaponComponent"));
+
+	GatlingMuzzle1 = CreateDefaultSubobject<UArrowComponent>(TEXT("GatlingMuzzle1"));
+	GatlingMuzzle1->SetupAttachment(MeshRoot);
+	GatlingMuzzle1->ComponentTags.Add(FName("GatlingMuzzle"));
+
+	GatlingMuzzle2 = CreateDefaultSubobject<UArrowComponent>(TEXT("GatlingMuzzle2"));
+	GatlingMuzzle2->SetupAttachment(MeshRoot);
+	GatlingMuzzle2->ComponentTags.Add(FName("GatlingMuzzle"));
+
+	//health stuff
+	HealthComponent = CreateDefaultSubobject<UHealthComponent>(TEXT("HealthComponent"));
+
 }
 
 // Called when the game starts or when spawned
@@ -54,6 +74,11 @@ void ADogfightPawn::BeginPlay()
 	if(CollisionBox)
 	{
 		CollisionBox->OnComponentBeginOverlap.AddDynamic(this, &ADogfightPawn::OnOverlapBegin);
+	}
+
+	if(HealthComponent)
+	{
+		HealthComponent->OnDeath.AddDynamic(this, &ADogfightPawn::HandleDeath);
 	}
 	
 }
@@ -83,6 +108,11 @@ void ADogfightPawn::SetupPlayerInputComponent(UInputComponent* PlayerInputCompon
 
 }
 
+void ADogfightPawn::HandleDeath(AActor* DeadActor)
+{
+	DestroyJet();
+}
+
 void ADogfightPawn::OnOverlapBegin(UPrimitiveComponent* OverlappedComp, AActor* OtherActor, UPrimitiveComponent* OtherComp, int32 OtherBodyIndex, bool bFromSweep, const FHitResult& SweepResult)
 {
 	DestroyJet();
@@ -108,6 +138,14 @@ void ADogfightPawn::ToggleCameraView()
 	SetFirstPersonView(!bUseFirstPersonView);
 }
 
+void ADogfightPawn::ReceiveDamage_Implementation(float DamageAmount, AActor* DamageCauser)
+{
+	if(HealthComponent)
+	{
+		HealthComponent->ApplyDamage(DamageAmount, DamageCauser);
+	}
+}
+
 void ADogfightPawn::SetJetThrottleInput(float Throttle)
 {
 	CurrentThrottleInput = FMath::Clamp(Throttle, -1.f, 1.f);
@@ -131,6 +169,7 @@ void ADogfightPawn::SetJetRollInput(float Roll)
 void ADogfightPawn::SetIsFiring(bool bFiring)
 {
 	bIsFiring = bFiring;
+
 }
 
 void ADogfightPawn::UpdateMovement(float DeltaTime)
@@ -185,6 +224,24 @@ void ADogfightPawn::UpdateVisualRoll(float DeltaTime)
 
 void ADogfightPawn::UpdateWeapons(float DeltaTime)
 {
+}
+
+void ADogfightPawn::StartFiring()
+{
+	SetIsFiring(true);
+	if(WeaponComponent && bIsFiring)
+	{
+		WeaponComponent->StartFiringGatling();
+	}
+}
+
+void ADogfightPawn::StopFiring()
+{
+	SetIsFiring(false);
+	if(WeaponComponent && !bIsFiring)
+	{
+		WeaponComponent->StopFiringGatling();
+	}
 }
 
 void ADogfightPawn::DestroyJet()

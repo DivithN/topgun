@@ -4,14 +4,20 @@
 
 #include "CoreMinimal.h"
 #include "GameFramework/Pawn.h"
+
+#include "DamageableInterface.h"
+
 #include "DogfightPawn.generated.h"
 
 class USpringArmComponent;
 class UCameraComponent;
 class UBoxComponent;
+class UArrowComponent;
+class UDogfightWeaponComponent;
+class UHealthComponent;
 
 UCLASS()
-class TOPGUN_API ADogfightPawn : public APawn
+class TOPGUN_API ADogfightPawn : public APawn, public IDamageableInterface
 {
 	GENERATED_BODY()
 
@@ -53,6 +59,25 @@ protected:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Components")
 	UBoxComponent* CollisionBox;
 
+	//Gatling weapon Arrow Component
+
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Weapon")
+	UArrowComponent* GatlingMuzzle1;
+
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Weapon")
+	UArrowComponent* GatlingMuzzle2;
+
+	//weapon component
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Weapon")
+	UDogfightWeaponComponent* WeaponComponent;
+
+	//health component
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Health")
+	UHealthComponent* HealthComponent;
+
+	UFUNCTION()
+	void HandleDeath(AActor* DeadActor);
+
 	UFUNCTION()
 	void OnOverlapBegin(UPrimitiveComponent* OverlappedComp, AActor* OtherActor, UPrimitiveComponent* OtherComp, int32 OtherBodyIndex, bool bFromSweep, const FHitResult& SweepResult);
 
@@ -62,6 +87,9 @@ public:
 
 	UFUNCTION(BlueprintCallable, Category = "Camera")
 	void ToggleCameraView();
+
+	//damage Interface
+	virtual void ReceiveDamage_Implementation(float DamageAmount, AActor* DamageCauser) override;
 
 protected:
 
@@ -103,6 +131,13 @@ public:
 	UFUNCTION(BlueprintImplementableEvent, Category = "Jet")
 	void Destroyed_BP();
 
+	UFUNCTION(BlueprintCallable, Category = "Combat")
+	void StartFiring();
+
+
+	UFUNCTION(BlueprintCallable, Category = "Combat")
+	void StopFiring();
+
 
 protected:
 
@@ -140,6 +175,8 @@ protected:
 	void UpdateJetRotation(float DeltaTime);
 	void UpdateVisualRoll(float DeltaTime);
 	void UpdateWeapons(float DeltaTime);
+
+
 
 	void DestroyJet();
 
