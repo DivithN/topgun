@@ -10,6 +10,8 @@
 
 class UArrowComponent;
 
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FOnBulletFiredSignature, int32, remainingBullets, int32, totalBullets);
+
 UCLASS( ClassGroup=(Custom), meta=(BlueprintSpawnableComponent) )
 class TOPGUN_API UDogfightWeaponComponent : public UActorComponent
 {
@@ -64,8 +66,12 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "Weapon")
 	void StopFiringGatling();
 
+	UPROPERTY(BlueprintAssignable, Category = "Weapon")
+	FOnBulletFiredSignature OnBulletFired;
+
 protected:
 	void UpdateGatlingFire(float DeltaTime);
 	void FireGatlingShot();
+
 
 };

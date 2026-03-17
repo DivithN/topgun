@@ -113,6 +113,8 @@ void UDogfightWeaponComponent::FireGatlingShot()
 		return;
 	}
 
+	OnBulletFired.Broadcast(10, 20);
+
 	FVector Shot1Start = GatlingMuzzles1->GetComponentLocation();
 	FVector Shot1End = Shot1Start + GatlingMuzzles1->GetForwardVector() * GatlingRange;
 

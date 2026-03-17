@@ -79,6 +79,9 @@ protected:
 	void HandleDeath(AActor* DeadActor);
 
 	UFUNCTION()
+	void HandleBulletFired(int bulletCount, int totalBullets);
+
+	UFUNCTION()
 	void OnOverlapBegin(UPrimitiveComponent* OverlappedComp, AActor* OtherActor, UPrimitiveComponent* OtherComp, int32 OtherBodyIndex, bool bFromSweep, const FHitResult& SweepResult);
 
 public:
@@ -133,6 +136,9 @@ public:
 
 	UFUNCTION(BlueprintCallable, Category = "Combat")
 	void StartFiring();
+
+	UFUNCTION(BlueprintImplementableEvent, Category = "Combat")
+	void StartFiring_BP();
 
 
 	UFUNCTION(BlueprintCallable, Category = "Combat")
