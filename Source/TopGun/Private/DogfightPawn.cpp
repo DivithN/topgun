@@ -11,6 +11,7 @@
 
 
 
+
 // Sets default values
 ADogfightPawn::ADogfightPawn()
 {
@@ -121,6 +122,7 @@ void ADogfightPawn::HandleDeath(AActor* DeadActor)
 void ADogfightPawn::HandleBulletFired(int bulletCount, int totalBullets)
 {
 	StartFiring_BP();
+
 }
 
 void ADogfightPawn::OnOverlapBegin(UPrimitiveComponent* OverlappedComp, AActor* OtherActor, UPrimitiveComponent* OtherComp, int32 OtherBodyIndex, bool bFromSweep, const FHitResult& SweepResult)

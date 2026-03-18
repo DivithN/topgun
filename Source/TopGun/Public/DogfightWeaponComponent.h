@@ -49,6 +49,9 @@ protected:
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Weapon | Gatling")
 	int32 GatlingShotsFired = 0;
 
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Weapon | Gatling")
+	int32 GatlingMaxAmmo = 250;
+
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Weapon | Gatling")
 	UArrowComponent* GatlingMuzzles1;
 
@@ -57,6 +60,16 @@ protected:
 
 	UPROPERTY(visibleAnywhere, BlueprintReadOnly, Category = "Weapon | Gatling")
 	bool bIsFiringGatling = false;
+
+	//store audio file
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Weapon | Gatling")
+	USoundBase* GatlingFireSound;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Weapon | Gatling")
+	USoundBase* GatlingEmptySound;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Weapons")
+	UAudioComponent* GatlingFireAudioComponent;
 
 public:
 
@@ -68,6 +81,12 @@ public:
 
 	UPROPERTY(BlueprintAssignable, Category = "Weapon")
 	FOnBulletFiredSignature OnBulletFired;
+
+	//UFUNCTION(BlueprintCallable, Category = "Weapon")
+	//USoundBase* GetGatlingFireSound() const { return GatlingFireSound; }
+
+	//UFUNCTION(BlueprintCallable, Category = "Weapon")
+	//USoundBase* GetGatlingEmptySound() const { return GatlingEmptySound; }
 
 protected:
 	void UpdateGatlingFire(float DeltaTime);

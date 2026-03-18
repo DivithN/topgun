@@ -4,6 +4,10 @@
 #include "DogfightWeaponComponent.h"
 #include "Components/ArrowComponent.h"
 #include "DamageableInterface.h"
+#include "Components/AudioComponent.h"
+#include "Kismet/GameplayStatics.h"
+
+
 
 // Sets default values for this component's properties
 UDogfightWeaponComponent::UDogfightWeaponComponent()
@@ -24,7 +28,7 @@ void UDogfightWeaponComponent::BeginPlay()
 
 	// ...
 	
-	OwningActor = GetOwner();
+	OwningActor = Cast<AActor>(GetOwner());
 
 	if(OwningActor)
 	{
@@ -66,11 +70,29 @@ void UDogfightWeaponComponent::TickComponent(float DeltaTime, ELevelTick TickTyp
 void UDogfightWeaponComponent::StartFiringGatling()
 {
 	bIsFiringGatling = true;
+
+	if(GatlingShotsFired >= GatlingMaxAmmo)
+	{
+		if (GatlingEmptySound)
+		{
+			if (!OwningActor)
+			{
+				return;
+			}
+			FVector Location = OwningActor->GetActorLocation();
+			UGameplayStatics::PlaySoundAtLocation(this, GatlingEmptySound, Location);
+		}
+	}
 }
 
 void UDogfightWeaponComponent::StopFiringGatling()
 {
 	bIsFiringGatling = false;
+	if (GatlingFireAudioComponent)
+	{
+		GatlingFireAudioComponent->Stop();
+		GatlingFireAudioComponent = nullptr;
+	}
 }
 
 void UDogfightWeaponComponent::UpdateGatlingFire(float DeltaTime)
@@ -113,7 +135,32 @@ void UDogfightWeaponComponent::FireGatlingShot()
 		return;
 	}
 
-	OnBulletFired.Broadcast(10, 20);
+	if(GatlingShotsFired >= GatlingMaxAmmo)
+	{
+		StopFiringGatling();
+
+		return;
+	}
+
+	if (!GatlingFireAudioComponent)
+	{
+		if (!GatlingFireSound)
+		{
+			return;
+		}
+		if(!OwningActor)
+		{
+			return;
+		}
+		USceneComponent* RootComp = Cast<USceneComponent>(OwningActor->GetRootComponent());
+		if(!RootComp)
+		{
+			return;
+		}
+		GatlingFireAudioComponent = UGameplayStatics::SpawnSoundAttached(GatlingFireSound, RootComp);
+	}
+
+
 
 	FVector Shot1Start = GatlingMuzzles1->GetComponentLocation();
 	FVector Shot1End = Shot1Start + GatlingMuzzles1->GetForwardVector() * GatlingRange;
@@ -135,6 +182,10 @@ void UDogfightWeaponComponent::FireGatlingShot()
 
 	DrawDebugLine(GetWorld(), Shot1Start, Shot1End, bHit1 ? FColor::Red : FColor::Green, false, 1.f, 0, 1.f);
 	DrawDebugLine(GetWorld(), Shot2Start, Shot2End, bHit2 ? FColor::Red : FColor::Green, false, 1.f, 0, 1.f);
+
+	GatlingShotsFired += 2;
+
+	OnBulletFired.Broadcast(GatlingMaxAmmo - GatlingShotsFired, GatlingMaxAmmo);
 
 	
 
