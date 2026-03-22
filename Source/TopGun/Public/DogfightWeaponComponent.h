@@ -9,8 +9,11 @@
 #include "DogfightWeaponComponent.generated.h"
 
 class UArrowComponent;
+class AMissile;
 
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FOnBulletFiredSignature, int32, remainingBullets, int32, totalBullets);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FOnMissileFiredSignature, int32, remainingMissiles, int32, totalMissiles);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnCoolDownFiredSignature, bool, bIsCoolingDown);
 
 UCLASS( ClassGroup=(Custom), meta=(BlueprintSpawnableComponent) )
 class TOPGUN_API UDogfightWeaponComponent : public UActorComponent
@@ -71,6 +74,42 @@ protected:
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Weapons")
 	UAudioComponent* GatlingFireAudioComponent;
 
+	//missile properties
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Weapon")
+	TSubclassOf<AMissile> MissileProjectileClass;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Weapon | Missile")
+	TArray<TObjectPtr<UArrowComponent>> MissileMuzzleLocations;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Weapon | Missile")
+	int currentFireLocationIndex = 0;
+
+	/*UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Weapon | Missile")
+	TObjectPtr<UArrowComponent> MissileMuzzleLocation;*/
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Weapon | Missile")
+	float cooldownTime = 5.f;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Weapon | Missile")
+	float CurrentCooldown = 0.f;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Weapon | Missile")
+	int32 MaxMissileAmmo = 5;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Weapon | Missile")
+	int32 CurrentFiredMissiles = 0;
+
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Missile")
+	float MissileLockOnRange = 50000.f;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Missile")
+	float MissileLockDotThreshold = 0.8f;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Missile")
+	TObjectPtr<AActor> CurrentLockOnTarget;
+
+
 public:
 
 	UFUNCTION(BlueprintCallable, Category = "Weapon")
@@ -79,8 +118,22 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "Weapon")
 	void StopFiringGatling();
 
+	//missile firing function
+	UFUNCTION(BlueprintCallable, Category = "Weapon")
+	void FireMissile();
+
+	UFUNCTION(BlueprintCallable, Category = "Weapon")
+	void FireMissileAtTarget(AActor* Target);
+
 	UPROPERTY(BlueprintAssignable, Category = "Weapon")
 	FOnBulletFiredSignature OnBulletFired;
+
+	UPROPERTY(BlueprintAssignable, Category = "Weapon")
+	FOnMissileFiredSignature OnMissileFired;
+
+	UPROPERTY(BlueprintAssignable, Category = "Weapon")
+	FOnCoolDownFiredSignature OnCoolDown;
+
 
 	//UFUNCTION(BlueprintCallable, Category = "Weapon")
 	//USoundBase* GetGatlingFireSound() const { return GatlingFireSound; }
@@ -91,6 +144,8 @@ public:
 protected:
 	void UpdateGatlingFire(float DeltaTime);
 	void FireGatlingShot();
+
+	bool CanLockOnTarget(AActor* Target) const;
 
 
 };

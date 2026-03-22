@@ -8,6 +8,7 @@
 #include "Components/ArrowComponent.h"
 #include "DogfightWeaponComponent.h"
 #include "HealthComponent.h"
+#include "Missile.h"
 
 
 
@@ -127,6 +128,11 @@ void ADogfightPawn::HandleBulletFired(int bulletCount, int totalBullets)
 
 void ADogfightPawn::OnOverlapBegin(UPrimitiveComponent* OverlappedComp, AActor* OtherActor, UPrimitiveComponent* OtherComp, int32 OtherBodyIndex, bool bFromSweep, const FHitResult& SweepResult)
 {
+	AMissile* Missile = Cast<AMissile>(OtherActor);
+	if (Missile && Missile->GetOwner() == this)
+	{
+		return;
+	}
 	DestroyJet();
 }
 
@@ -241,9 +247,20 @@ void ADogfightPawn::UpdateWeapons(float DeltaTime)
 void ADogfightPawn::StartFiring()
 {
 	SetIsFiring(true);
-	if(WeaponComponent && bIsFiring)
+	switch (CurrentWeapon)
 	{
-		WeaponComponent->StartFiringGatling();
+	case WeaponType::Gatling:
+		if (WeaponComponent && bIsFiring)
+		{
+			WeaponComponent->StartFiringGatling();
+		}
+		break;
+	case WeaponType::Missile:
+		if (WeaponComponent && bIsFiring)
+		{
+			WeaponComponent->FireMissile();
+		}
+		break;
 	}
 }
 
@@ -254,6 +271,20 @@ void ADogfightPawn::StopFiring()
 	{
 		WeaponComponent->StopFiringGatling();
 	}
+}
+
+void ADogfightPawn::TryFireMissile()
+{
+	if(WeaponComponent)
+	{
+		WeaponComponent->FireMissile();
+	}
+}
+
+void ADogfightPawn::SwitchWeapon()
+{
+	CurrentWeapon = (CurrentWeapon == WeaponType::Gatling) ? WeaponType::Missile : WeaponType::Gatling;
+	OnSwitchWeapon.Broadcast(CurrentWeapon);
 }
 
 void ADogfightPawn::DestroyJet()

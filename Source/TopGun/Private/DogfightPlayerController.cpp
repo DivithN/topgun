@@ -48,6 +48,7 @@ void ADogfightPlayerController::SetupInputComponent()
 
 	EnhancedInputComponent->BindAction(IA_Fire, ETriggerEvent::Started, this, &ADogfightPlayerController::StartFire);
 	EnhancedInputComponent->BindAction(IA_Fire, ETriggerEvent::Completed, this, &ADogfightPlayerController::StopFire);
+	EnhancedInputComponent->BindAction(IA_SwitchWeapon, ETriggerEvent::Started, this, &ADogfightPlayerController::SwitchWeapon);
 
 	EnhancedInputComponent->BindAction(IA_ToggleCamera, ETriggerEvent::Started, this, &ADogfightPlayerController::ToggleCamera);
 }
@@ -134,6 +135,14 @@ void ADogfightPlayerController::StopFire(const FInputActionValue& Value)
 	if(GetDogfightPawn())
 	{
 		GetDogfightPawn()->StopFiring();
+	}
+}
+
+void ADogfightPlayerController::SwitchWeapon(const FInputActionValue& Value)
+{
+	if(GetDogfightPawn())
+	{
+		GetDogfightPawn()->SwitchWeapon();
 	}
 }
 

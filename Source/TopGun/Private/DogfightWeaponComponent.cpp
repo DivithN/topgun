@@ -6,6 +6,7 @@
 #include "DamageableInterface.h"
 #include "Components/AudioComponent.h"
 #include "Kismet/GameplayStatics.h"
+#include "Missile.h"
 
 
 
@@ -47,6 +48,10 @@ void UDogfightWeaponComponent::BeginPlay()
 					GatlingMuzzles2 = ArrowComp;
 				}
 			}
+			if(ArrowComp->ComponentTags.Contains(FName("MissileMuzzle")))
+			{
+				MissileMuzzleLocations.Add(ArrowComp);
+			}
 		}
 	}
 
@@ -64,6 +69,16 @@ void UDogfightWeaponComponent::TickComponent(float DeltaTime, ELevelTick TickTyp
 	if (bIsFiringGatling)
 	{
 		UpdateGatlingFire(DeltaTime);
+	}
+
+	if(CurrentCooldown > 0.f)
+	{
+		CurrentCooldown -= DeltaTime;
+		if(CurrentCooldown < 0.f)
+		{
+			CurrentCooldown = 0.f;
+			OnCoolDown.Broadcast(true);
+		}
 	}
 }
 
@@ -93,6 +108,116 @@ void UDogfightWeaponComponent::StopFiringGatling()
 		GatlingFireAudioComponent->Stop();
 		GatlingFireAudioComponent = nullptr;
 	}
+}
+
+void UDogfightWeaponComponent::FireMissile()
+{
+	if(!OwningActor || !MissileProjectileClass || MissileMuzzleLocations.Num() == 0 || CurrentCooldown > 0.f)
+	{
+		return;
+	}
+	if(CurrentFiredMissiles >= MaxMissileAmmo)
+	{
+		return;
+	}
+
+	FHitResult HitResult;
+
+	FCollisionQueryParams QueryParams;
+	QueryParams.AddIgnoredActor(OwningActor);
+
+	//Sphere trace parameters
+	bool bHit = GetWorld()->GetWorld()->SweepSingleByChannel(
+		HitResult,
+		OwningActor->GetActorLocation(),
+		OwningActor->GetActorLocation() + OwningActor->GetActorForwardVector() * MissileLockOnRange,
+		FQuat::Identity,
+		ECC_Visibility,
+		FCollisionShape::MakeSphere(500.f),
+		QueryParams
+	);
+
+	// For debugging, draw the sphere trace
+	DrawDebugSphere(GetWorld(), OwningActor->GetActorLocation() + OwningActor->GetActorForwardVector() * MissileLockOnRange, 500.f, 12, bHit ? FColor::Red : FColor::Green, false, 10.f);
+
+	if(bHit)
+	{
+		AActor* HitActor = HitResult.GetActor();
+		if(HitActor && CanLockOnTarget(HitActor))
+		{
+			FireMissileAtTarget(HitActor);
+			return;
+		}
+	}
+
+	FActorSpawnParameters SpawnParams;
+	SpawnParams.Owner = OwningActor;
+	SpawnParams.Instigator = OwningActor->GetInstigator();
+
+	const int32 MuzzleIndex = currentFireLocationIndex % MissileMuzzleLocations.Num();
+
+	FVector SpawnLocation = MissileMuzzleLocations[MuzzleIndex]->GetComponentLocation();
+	FRotator SpawnRotation = MissileMuzzleLocations[MuzzleIndex]->GetComponentRotation();
+
+	GetWorld()->SpawnActor<AMissile>(MissileProjectileClass, SpawnLocation, SpawnRotation, SpawnParams);
+	CurrentCooldown = cooldownTime;
+	if(currentFireLocationIndex >= MissileMuzzleLocations.Num())
+	{
+		currentFireLocationIndex = 0;
+	}
+	else
+	{
+		currentFireLocationIndex++;
+	}
+
+	CurrentFiredMissiles++;
+	OnMissileFired.Broadcast(MaxMissileAmmo - CurrentFiredMissiles, MaxMissileAmmo);
+}
+
+void UDogfightWeaponComponent::FireMissileAtTarget(AActor* Target)
+{
+	if (!OwningActor || !MissileProjectileClass || MissileMuzzleLocations.Num() == 0 || CurrentCooldown > 0.f)
+	{
+		return;
+	}
+	if(!CanLockOnTarget(Target))
+	{
+		return;
+	}
+
+	FActorSpawnParameters SpawnParams;
+	SpawnParams.Owner = OwningActor;
+	SpawnParams.Instigator = OwningActor->GetInstigator();
+
+	const int32 MuzzleIndex = currentFireLocationIndex % MissileMuzzleLocations.Num();
+
+	FVector SpawnLocation = MissileMuzzleLocations[MuzzleIndex]->GetComponentLocation();
+	FRotator SpawnRotation = MissileMuzzleLocations[MuzzleIndex]->GetComponentRotation();
+
+	AMissile* Missile = GetWorld()->SpawnActor<AMissile>(
+		MissileProjectileClass,
+		SpawnLocation,
+		SpawnRotation,
+		SpawnParams
+	);
+
+	if (Missile)
+	{
+		Missile->SetNewTargetForMissile(Target);
+		CurrentCooldown = cooldownTime;
+	}
+
+	if (currentFireLocationIndex >= MissileMuzzleLocations.Num())
+	{
+		currentFireLocationIndex = 0;
+	}
+	else
+	{
+		currentFireLocationIndex++;
+	}
+
+	CurrentFiredMissiles++;
+	OnMissileFired.Broadcast(MaxMissileAmmo - CurrentFiredMissiles, MaxMissileAmmo);
 }
 
 void UDogfightWeaponComponent::UpdateGatlingFire(float DeltaTime)
@@ -207,5 +332,39 @@ void UDogfightWeaponComponent::FireGatlingShot()
 		}
 	}
 
+}
+
+bool UDogfightWeaponComponent::CanLockOnTarget(AActor* Target) const
+{
+	if (!OwningActor || !Target)
+	{
+		return false;
+	}
+
+	if (Target == OwningActor)
+	{
+		return false;
+	}
+
+	const FVector OwnerLocation = OwningActor->GetActorLocation();
+	const FVector TargetLocation = Target->GetActorLocation();
+
+	const FVector ToTarget = (TargetLocation - OwnerLocation);
+	const float DistanceSq = ToTarget.SizeSquared();
+
+	if (DistanceSq > FMath::Square(MissileLockOnRange))
+	{
+		return false;
+	}
+
+	const FVector ToTargetDir = ToTarget.GetSafeNormal();
+	const float Dot = FVector::DotProduct(OwningActor->GetActorForwardVector(), ToTargetDir);
+
+	if (Dot < MissileLockDotThreshold)
+	{
+		return false;
+	}
+
+	return true;
 }
 

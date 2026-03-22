@@ -16,6 +16,15 @@ class UArrowComponent;
 class UDogfightWeaponComponent;
 class UHealthComponent;
 
+UENUM(BlueprintType)
+enum class WeaponType : uint8
+{
+	Gatling UMETA(DisplayName = "Gatling"),
+	Missile UMETA(DisplayName = "Missile")
+};
+
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnSwitchWeaponSignature, WeaponType, NewWeaponType);
+
 UCLASS()
 class TOPGUN_API ADogfightPawn : public APawn, public IDamageableInterface
 {
@@ -59,6 +68,9 @@ protected:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Components")
 	UBoxComponent* CollisionBox;
 
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Components")
+	WeaponType CurrentWeapon = WeaponType::Gatling;
+
 	//Gatling weapon Arrow Component
 
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Weapon")
@@ -74,6 +86,10 @@ protected:
 	//health component
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Health")
 	UHealthComponent* HealthComponent;
+
+
+	UPROPERTY(BlueprintAssignable, Category = "Weapon")
+	FOnSwitchWeaponSignature OnSwitchWeapon;
 
 	UFUNCTION()
 	void HandleDeath(AActor* DeadActor);
@@ -144,6 +160,12 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "Combat")
 	void StopFiring();
 
+	UFUNCTION(BlueprintCallable, Category = "Combat")
+	void TryFireMissile();
+
+	UFUNCTION(BlueprintCallable, Category = "Combat")
+	void SwitchWeapon();
+
 
 protected:
 
@@ -183,6 +205,7 @@ protected:
 	void UpdateJetRotation(float DeltaTime);
 	void UpdateVisualRoll(float DeltaTime);
 	void UpdateWeapons(float DeltaTime);
+
 
 
 
