@@ -97,6 +97,9 @@ protected:
 	UFUNCTION()
 	void HandleBulletFired(int bulletCount, int totalBullets);
 
+	//isAlive
+
+
 	UFUNCTION()
 	void OnOverlapBegin(UPrimitiveComponent* OverlappedComp, AActor* OtherActor, UPrimitiveComponent* OtherComp, int32 OtherBodyIndex, bool bFromSweep, const FHitResult& SweepResult);
 
@@ -109,6 +112,7 @@ public:
 
 	//damage Interface
 	virtual void ReceiveDamage_Implementation(float DamageAmount, AActor* DamageCauser) override;
+
 
 protected:
 
@@ -165,6 +169,11 @@ public:
 
 	UFUNCTION(BlueprintCallable, Category = "Combat")
 	void SwitchWeapon();
+
+	UFUNCTION(BlueprintCallable, Category = "Combat")
+	bool getIsDestroyed() {
+		return bIsDestroyed;
+	}
 
 
 protected:
