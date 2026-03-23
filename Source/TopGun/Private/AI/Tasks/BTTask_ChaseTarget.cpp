@@ -25,11 +25,12 @@ ECustomBTNodeResult UBTTask_ChaseTarget::Execute(ADogfightAIController* Controll
 	const float Turn = FVector::DotProduct(ControlledPawn->GetActorRightVector(), ToTarget);
 	const float Pitch = FVector::DotProduct(ControlledPawn->GetActorUpVector(), ToTarget) * -1.f;
 
-	Controller->SetMovementInput(0.0f, FMath::Clamp(Turn, -1.f, 1.f), FMath::Clamp(-Pitch, -1.f, 1.f));
+	Controller->SetMovementInput(0.1f, FMath::Clamp(Turn, -1.f, 1.f), FMath::Clamp(-Pitch, -1.f, 1.f));
 
 	Controller->SetFire(false);
 
-	UE_LOG(LogTemp, Warning, TEXT("Chasing target..."));
+	if (Controller->getDebug())
+		UE_LOG(LogTemp, Warning, TEXT("Chasing target..."));
 
 	return ECustomBTNodeResult::Running;
 }

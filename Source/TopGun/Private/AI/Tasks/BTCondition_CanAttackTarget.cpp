@@ -30,7 +30,8 @@ ECustomBTNodeResult UBTCondition_CanAttackTarget::Execute(ADogfightAIController*
 
 	const float Dot = FVector::DotProduct(Pawn->GetActorForwardVector(), ToTarget.GetSafeNormal());
 
-	UE_LOG(LogTemp, Warning, TEXT("Trying to attack "));
+	if (Controller->getDebug())
+		UE_LOG(LogTemp, Warning, TEXT("Trying to attack "));
 
 	if(Dot >= AttackDotThreshold)
 	{

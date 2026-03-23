@@ -6,6 +6,13 @@
 #include "AIController.h"
 #include "DogfightAIController.generated.h"
 
+UENUM(BlueprintType)
+enum class DogfightAIType : uint8
+{
+	Enemy,
+	Ally
+};
+
 
 class ADogfightPawn;
 class UBehaviorTreeNode;
@@ -38,6 +45,15 @@ protected:
 	UPROPERTY()
 	TObjectPtr<AActor> TargetActor;
 
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "AI")
+	DogfightAIType AIType = DogfightAIType::Enemy;
+
+	UPROPERTY()
+	TObjectPtr<AActor> ProtectedActor;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "AI")
+	bool bShowDebug = false;
+
 public:
 	UFUNCTION(BlueprintCallable, Category = "DogfightAIController")
 	AActor* GetTargetActor() const { return TargetActor; }
@@ -45,11 +61,22 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "DogfightAIController")
 	void SetTargetActor(AActor* NewTargetActor);
 
+	UFUNCTION(BlueprintCallable, Category = "DogfightAIController")
+	AActor* GetProtectedActor() const { return ProtectedActor; }
+
+	UFUNCTION(BlueprintCallable, Category = "DogfightAIController")
+	void SetProtectedActor(AActor* NewProtectedActor);
+
+
+
+
 protected:
 	UPROPERTY()
 	TObjectPtr<UBehaviorTreeNode> RootNode;
 
-	void InitializeBehaviorTree();
+	void InitializeEnemyBehaviorTree();
+
+	void InitializeAllyBehaviorTree();
 
 	bool bBTInitialized = false;
 
@@ -57,5 +84,7 @@ public:
 	void SetMovementInput(float Throttle, float Turn, float Pitch);
 
 	void SetFire(bool bFire);
+
+	bool getDebug() const { return bShowDebug; }
 
 };

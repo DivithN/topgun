@@ -10,8 +10,8 @@ ECustomBTNodeResult UBTCondition_HasTarget::Execute(ADogfightAIController* Contr
 	{
 		return ECustomBTNodeResult::Failure;
 	}
-
-	UE_LOG(LogTemp, Warning, TEXT("Checking for target..."));
+	if (Controller->getDebug())
+		UE_LOG(LogTemp, Warning, TEXT("Checking for target..."));
 
 	return Controller->GetTargetActor() ? ECustomBTNodeResult::Success : ECustomBTNodeResult::Failure;
 }

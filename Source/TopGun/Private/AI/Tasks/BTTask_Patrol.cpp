@@ -11,7 +11,8 @@ ECustomBTNodeResult UBTTask_Patrol::Execute(ADogfightAIController* Controller, f
 		return ECustomBTNodeResult::Failure;
 	}
 
-	UE_LOG(LogTemp, Warning, TEXT("Patrolling..."));
+	if(Controller->getDebug())
+		UE_LOG(LogTemp, Warning, TEXT("Patrolling..."));
 
 	Controller->SetMovementInput(0.0f, 0.2f, 0.0f);
 	Controller->SetFire(false);

@@ -29,7 +29,8 @@ ECustomBTNodeResult UBTTask_AttackTarget::Execute(ADogfightAIController* Control
 	Controller->SetMovementInput(0.f, Turn, -Pitch);
 	Controller->SetFire(true);
 
-	UE_LOG(LogTemp, Warning, TEXT("Attacking target..."));
+	if (Controller->getDebug())
+		UE_LOG(LogTemp, Warning, TEXT("Attacking target..."));
 
 	return ECustomBTNodeResult::Running;
 }
