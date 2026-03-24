@@ -190,6 +190,11 @@ void ADogfightPawn::SetIsFiring(bool bFiring)
 
 }
 
+void ADogfightPawn::LookBack(float angle)
+{
+	SpringArm->SetRelativeRotation(FRotator(0.f, angle, 0.f));
+}
+
 void ADogfightPawn::UpdateMovement(float DeltaTime)
 {
 	if (CurrentThrottleInput > 0.f)

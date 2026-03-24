@@ -151,6 +151,9 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "Input")
 	void SetIsFiring(bool bFiring);
 
+	UFUNCTION(BlueprintCallable, Category = "Input")
+	void LookBack(float angle);
+
 	UFUNCTION(BlueprintImplementableEvent, Category = "Jet")
 	void Destroyed_BP();
 
@@ -174,6 +177,8 @@ public:
 	bool getIsDestroyed() {
 		return bIsDestroyed;
 	}
+
+
 
 
 protected:

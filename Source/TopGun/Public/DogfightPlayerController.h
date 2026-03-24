@@ -54,6 +54,9 @@ protected:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Input")
 	TObjectPtr<UInputAction> IA_SwitchWeapon;
 
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Input")
+	TObjectPtr<UInputAction> IA_LookBack;
+
 	ADogfightPawn* DogfightPawn = nullptr;
 
 protected:
@@ -81,6 +84,9 @@ protected:
 
 	//Camera
 	void ToggleCamera(const FInputActionValue& Value);
+
+	void StarLookBack();
+	void StopLookBack();
 
 
 

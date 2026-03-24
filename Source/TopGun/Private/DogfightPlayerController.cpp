@@ -51,6 +51,8 @@ void ADogfightPlayerController::SetupInputComponent()
 	EnhancedInputComponent->BindAction(IA_SwitchWeapon, ETriggerEvent::Started, this, &ADogfightPlayerController::SwitchWeapon);
 
 	EnhancedInputComponent->BindAction(IA_ToggleCamera, ETriggerEvent::Started, this, &ADogfightPlayerController::ToggleCamera);
+	EnhancedInputComponent->BindAction(IA_LookBack, ETriggerEvent::Started, this, &ADogfightPlayerController::StarLookBack);
+	EnhancedInputComponent->BindAction(IA_LookBack, ETriggerEvent::Completed, this, &ADogfightPlayerController::StopLookBack);
 }
 
 ADogfightPawn* ADogfightPlayerController::GetDogfightPawn() const
@@ -151,5 +153,21 @@ void ADogfightPlayerController::ToggleCamera(const FInputActionValue& Value)
 	if(GetDogfightPawn())
 	{
 		GetDogfightPawn()->ToggleCameraView();
+	}
+}
+
+void ADogfightPlayerController::StarLookBack()
+{
+	if(GetDogfightPawn())
+	{
+		GetDogfightPawn()->LookBack(180.f);
+	}
+}
+
+void ADogfightPlayerController::StopLookBack()
+{
+	if(GetDogfightPawn())
+	{
+		GetDogfightPawn()->LookBack(0.f);
 	}
 }
